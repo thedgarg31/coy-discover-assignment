@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
+/* ── Design tokens ─────────────────────────────────────────────
+   One restrained palette: warm neutrals + a single "Coy rose" accent.
+   Light by default, dark via prefers-color-scheme.                */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #faf6f3;
+  --surface: #ffffff;
+  --surface-2: #f3ede9;
+  --ink: #1b1420;
+  --ink-2: #4a3f4d;
+  --muted: #8a7f8c;
+  --line: #ebe3df;
+  --accent: #e8436e;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde8ee;
+  --plum: #3b1f4a;
+  --like: #18a875;
+  --pass: #6b6270;
+  --shadow-card: 0 1px 2px rgb(27 20 32 / 0.06), 0 18px 40px -12px rgb(27 20 32 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(27 20 32 / 0.05), 0 8px 24px -10px rgb(27 20 32 / 0.18);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0f0c11;
+    --surface: #19151c;
+    --surface-2: #221d26;
+    --ink: #f7f1f4;
+    --ink-2: #d2c8d4;
+    --muted: #9b90a0;
+    --line: #2c2531;
+    --accent: #ff5c86;
+    --accent-ink: #1b0f15;
+    --accent-soft: #3a1a26;
+    --plum: #c9a6dd;
+    --like: #3ccf96;
+    --pass: #a59aa9;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -12px rgb(0 0 0 / 0.6);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-plum: var(--plum);
+  --color-like: var(--like);
+  --color-pass: var(--pass);
+  --shadow-card: var(--shadow-card);
+  --shadow-soft: var(--shadow-soft);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: shimmer 1.4s infinite;
 }
