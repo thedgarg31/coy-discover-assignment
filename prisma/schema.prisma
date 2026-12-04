@@ -1,0 +1,82 @@
+// Coy Discover – Prisma schema (SQLite, local file; no external services).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// The single demo user. Real auth would add more rows here.
+model User {
+  id        String   @id
+  name      String
+  createdAt DateTime @default(now())
+
+  swipes            Swipe[]
+  matches           Match[]
+  incomingInterests IncomingInterest[]
+}
+
+/// People that can appear in the Discover feed.
+model Profile {
+  id        String @id
+  name      String
+  age       Int
+  photo     String
+  bio       String
+  city      String
+  /// JSON-encoded string[] (SQLite has no native array type).
+  interests String
+
+  swipedBy      Swipe[]
+  matchedIn     Match[]
+  /// Likes this profile has sent to users. Server-side only, never serialised.
+  interestsSent IncomingInterest[]
+}
+
+/// Every LIKE / PASS the user makes. One swipe per (user, profile), ever.
+model Swipe {
+  id        String   @id @default(cuid())
+  userId    String
+  profileId String
+  /// "LIKE" | "PASS" (validated in lib/validation.ts; SQLite has no enums)
+  action    String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, profileId])
+  @@index([profileId])
+}
+
+/// A confirmed mutual like. The unique constraint makes duplicates impossible.
+model Match {
+  id        String   @id @default(cuid())
+  userId    String
+  profileId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, profileId])
+  @@index([userId, createdAt])
+}
+
+/// A profile that has liked a user. Read only inside the swipe transaction;
+/// never returned by any API.
+model IncomingInterest {
+  id        String   @id @default(cuid())
+  profileId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, userId])
+  @@index([userId])
+}
